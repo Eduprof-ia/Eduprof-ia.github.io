@@ -445,7 +445,7 @@ function mkShop(x,z,name,col){const g=new T.Group(),m=new T.Mesh(new T.BoxGeomet
  const sg=new T.Mesh(new T.PlaneGeometry(8,2),new T.MeshBasicMaterial({map:new T.CanvasTexture(cv)}));sg.position.set(0,4.6,3.52);g.add(sg);const dr=new T.Mesh(new T.PlaneGeometry(2.4,3),new T.MeshBasicMaterial({color:0x111418}));dr.position.set(0,1.5,3.52);g.add(dr);
  g.position.set(x,0,z);S.add(g);box(x,z,4.5,3.5);const ring=new T.Mesh(new T.RingGeometry(1.4,1.9,32),new T.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.8,side:T.DoubleSide}));ring.rotation.x=-PI/2;ring.position.set(x,.15,z+6);S.add(ring);done((dt,t)=>{ring.scale.setScalar(1+Math.sin(t*3)*.12)})}
 let qa=0,qn=0,ql=TOUCH?1:2,mpad=[];
-function adaptQ(l){if(l==1){R.shadowMap.enabled=sun.castShadow=false;S.traverse(o=>{if(o.material)o.material.needsUpdate=true});msg('Qualité réduite pour plus de fluidité')}else{R.setPixelRatio(.75);onresize()}}
+function adaptQ(l){if(l==1){R.shadowMap.enabled=sun.castShadow=false;S.traverse(o=>{if(o.material)o.material.needsUpdate=true});msg('Qualité réduite pour plus de fluidité')}else if(!VR.on){R.setPixelRatio(.75);onresize()}}
 const nearCannon=()=>{CAN=CAN||S.children.filter(o=>o.userData.P&&(o.userData.P.cannon||o.userData.P['cannon-mobile']));return CAN.some(o=>Math.hypot(o.position.x-ply.x,o.position.z-ply.z)<9)};
 function menuNav(d){const L=[...document.querySelectorAll(state=='ui'?'#ui button:not(:disabled)':'#menu button')].filter(b=>b.offsetParent);if(!L.length)return;const i=L.indexOf(document.activeElement);L[i<0?0:(i+d+L.length)%L.length].focus()}
 function padMenu(){const g=(navigator.getGamepads?[...navigator.getGamepads()]:[]).find(x=>x&&x.mapping=='standard');if(!g)return;const pr=g.buttons.map(b=>b.pressed),e=i=>pr[i]&&!mpad[i];
@@ -809,7 +809,7 @@ const VR={on:false,fp:false,ipd:.1,perm:false},GY={has:false,a:0,b:0,g:0,q:new T
 const _vz=new T.Vector3(0,0,1),_ve=new T.Euler(),_vq1=new T.Quaternion(-Math.sqrt(.5),0,0,Math.sqrt(.5)),_vq0=new T.Quaternion(),VQ=new T.Quaternion(),VY=new T.Quaternion(),VV=new T.Vector3(),VD=new T.Vector3(),VP=new T.Vector3(),VUP=new T.Vector3(0,1,0),VR_=new T.Vector3();
 const scrAng=()=>((screen.orientation&&typeof screen.orientation.angle=='number'?screen.orientation.angle:window.orientation)||0)*PI/180;
 const onDO=e=>{if(e.beta==null||e.gamma==null)return;const first=!GY.has;GY.has=true;GY.a=(e.alpha||0)*PI/180;GY.b=e.beta*PI/180;GY.g=e.gamma*PI/180;if(first&&VR.on)recenter()};
-addEventListener('deviceorientation',onDO);addEventListener('deviceorientationabsolute',onDO);
+let doSrc='',absT=0;addEventListener('deviceorientation',e=>{if(doSrc=='abs')return;doSrc='rel';onDO(e)});addEventListener('deviceorientationabsolute',e=>{if(doSrc=='rel')return;const n=performance.now();if(!absT)absT=n;if(n-absT<1500)return;doSrc='abs';onDO(e)});
 const dbg=document.createElement('div');dbg.style.cssText='position:fixed;left:8px;top:8px;z-index:20;background:#000c;color:#fff;font:12px/1.4 system-ui;padding:6px 9px;border-radius:6px;pointer-events:none;display:none;max-width:60vw';document.body.appendChild(dbg);
 let doN=0;addEventListener('deviceorientation',()=>doN++);
 setInterval(()=>{if(!VR.on||GY.has&&doN>0&&dbg._ok>3){dbg.style.display='none';return}dbg._ok=GY.has?(dbg._ok||0)+1:0;dbg.style.display='block';dbg.innerHTML='Diagnostic gyroscope<br>Page sécurisée (HTTPS) : '+(window.isSecureContext?'oui':'<b style=color:#ff6b6b>NON</b>')+'<br>Adresse : '+location.protocol+'<br>Dans un cadre : '+(window.top!==window?'<b style=color:#ff6b6b>OUI</b>':'non')+'<br>Mouvements reçus : '+doN+(doN?'':' <b style=color:#ff6b6b>(aucun)</b>')},500);
@@ -839,7 +839,7 @@ function setVR(on,gesture){
   try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
   try{screen.orientation.unlock()}catch(e){}
  }
- VR.on=on;vrErr=0;document.body.classList.toggle('vr',on);C.fov=on?80:62;onresize();vrLabels();
+ VR.on=on;vrErr=0;document.body.classList.toggle('vr',on);C.fov=on?80:62;R.setPixelRatio(on?Math.min(window.devicePixelRatio||1,1.5):(TOUCH?1:Math.min(devicePixelRatio,2)));onresize();vrLabels();
  if(on){const chk=n=>setTimeout(()=>{if(!VR.on)return;if(GY.has){if(n==0)recenter()}else{msg('⚠ '+gyroDiag());if(n==0)chk(1)}},n?3500:1500);chk(0)}
  else if(ply)ply.o.visible=true;
 }
